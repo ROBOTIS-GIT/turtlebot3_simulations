@@ -1,0 +1,96 @@
+# Controllers for Gazebo Sim (Harmonic) through gz_ros2_control.
+# Same controller names as hardware_controller_manager.yaml, so MoveIt and
+# the navigation stack use the simulated robot the same way as the real one.
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 500  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    imu_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_controller:
+      type: position_controllers/GripperActionController
+
+# /cmd_vel (geometry_msgs/msg/TwistStamped) and /odom are remapped in the URDF
+# (gz_ros2_control plugin, <ros><remapping>).
+diff_drive_controller:
+  ros__parameters:
+    use_sim_time: true
+    left_wheel_names: ["wheel_left_joint"]
+    right_wheel_names: ["wheel_right_joint"]
+
+    wheel_separation: 0.287
+    wheel_radius: 0.033
+
+    wheel_separation_multiplier: 1.0
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: 1.0
+
+    publish_rate: 50.0
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+
+    open_loop: false
+    enable_odom_tf: true
+
+    cmd_vel_timeout: 0.5
+
+    linear.x.max_velocity: 0.26
+    linear.x.min_velocity: -0.26
+    linear.x.max_acceleration: 1.0
+    linear.x.min_acceleration: -1.0
+
+    angular.z.max_velocity: 1.82
+    angular.z.min_velocity: -1.82
+    angular.z.max_acceleration: 4.0
+    angular.z.min_acceleration: -4.0
+
+imu_broadcaster:
+  ros__parameters:
+    use_sim_time: true
+    frame_id: imu_link
+    sensor_name: imu
+
+arm_controller:
+  ros__parameters:
+    use_sim_time: true
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
+
+    state_publish_rate: 200.0 # Defaults to 50
+    action_monitor_rate: 20.0 # Defaults to 20
+
+    allow_partial_joints_goal: false # Defaults to false
+    allow_integration_in_goal_trajectories: true
+    constraints:
+      stopped_velocity_tolerance: 0.05
+      goal_time: 0.0 # Defaults to 0.0 (no limit)
+
+gripper_controller:
+  ros__parameters:
+    use_sim_time: true
+    joint: gripper_left_joint
+    goal_tolerance: 0.002
+    allow_stalling: true

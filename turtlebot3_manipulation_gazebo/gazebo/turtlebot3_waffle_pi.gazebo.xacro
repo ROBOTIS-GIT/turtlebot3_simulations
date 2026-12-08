@@ -1,0 +1,128 @@
+<?xml version="1.0"?>
+<!--
+Copied and modified from turtlebot3 example:
+https://github.com/ROBOTIS-GIT/turtlebot3/blob/kinetic-devel/turtlebot3_description/urdf/turtlebot3_waffle_pi_for_open_manipulator.gazebo.xacro
+
+Ported to Gazebo Sim (Harmonic) for ROS 2 Jazzy.
+- Wheels are driven by ros2_control (diff_drive_controller), not by a Gazebo plugin.
+- IMU is read by gz_ros2_control (the sensor name must be "imu").
+- LiDAR and camera publish Gazebo topics that are bridged with ros_gz_bridge.
+-->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:macro name="turtlebot3_waffle_pi_gazebo" params="prefix">
+
+  <xacro:property name="laser_visual"  value="true"/>
+  <xacro:property name="camera_visual" value="false"/>
+
+  <gazebo reference="${prefix}wheel_left_link">
+    <mu1>10000</mu1>
+    <mu2>10000</mu2>
+    <kp>500000.0</kp>
+    <kd>10.0</kd>
+    <minDepth>0.001</minDepth>
+    <maxVel>0.1</maxVel>
+    <fdir1>1 0 0</fdir1>
+  </gazebo>
+
+  <gazebo reference="${prefix}wheel_right_link">
+    <mu1>10000</mu1>
+    <mu2>10000</mu2>
+    <kp>500000.0</kp>
+    <kd>10.0</kd>
+    <minDepth>0.001</minDepth>
+    <maxVel>0.1</maxVel>
+    <fdir1>1 0 0</fdir1>
+  </gazebo>
+
+  <gazebo reference="${prefix}caster_back_right_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <minDepth>0.001</minDepth>
+    <maxVel>1.0</maxVel>
+  </gazebo>
+
+  <gazebo reference="${prefix}caster_back_left_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <minDepth>0.001</minDepth>
+    <maxVel>1.0</maxVel>
+  </gazebo>
+
+  <!-- IMU: the name "imu" must match the ros2_control <sensor name="imu"> -->
+  <gazebo reference="${prefix}imu_link">
+    <sensor name="imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <topic>imu_raw</topic>
+      <gz_frame_id>${prefix}imu_link</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- LiDAR (LDS) -->
+  <gazebo reference="${prefix}base_scan">
+    <sensor name="lds_lfcd_sensor" type="gpu_lidar">
+      <always_on>true</always_on>
+      <visualize>${laser_visual}</visualize>
+      <update_rate>5</update_rate>
+      <topic>scan</topic>
+      <gz_frame_id>${prefix}base_scan</gz_frame_id>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>0.0</min_angle>
+            <max_angle>6.28</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.120</min>
+          <max>3.5</max>
+          <resolution>0.015</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+    </sensor>
+  </gazebo>
+
+  <!-- Raspberry Pi camera -->
+  <gazebo reference="${prefix}camera_rgb_frame">
+    <sensor name="pi_camera" type="camera">
+      <always_on>true</always_on>
+      <visualize>${camera_visual}</visualize>
+      <update_rate>30</update_rate>
+      <topic>camera/image_raw</topic>
+      <gz_frame_id>${prefix}camera_rgb_optical_frame</gz_frame_id>
+      <camera name="picam">
+        <camera_info_topic>camera/camera_info</camera_info_topic>
+        <horizontal_fov>1.085595</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.03</near>
+          <far>100</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  </xacro:macro>
+
+</robot>
